@@ -51,4 +51,8 @@ class AppLaunchCubit extends Cubit<AppLaunchState> {
   void markSubscriptionInactive() {
     emit(const AppLaunchState.subscriptionRequired());
   }
+
+  void markOnboardingRequired() {
+    emit(const AppLaunchState.onboardingRequired());
+  }
 }

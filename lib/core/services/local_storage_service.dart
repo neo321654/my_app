@@ -46,6 +46,25 @@ class LocalStorageService {
       throw LocalStorageException('Failed to clear subscription', e);
     }
   }
+
+  Future<void> clearOnboarding() async {
+    try {
+      await _prefs.remove(StorageKeys.onboardingCompleted);
+    } catch (e) {
+      throw LocalStorageException('Failed to clear onboarding status', e);
+    }
+  }
+
+  Future<void> clearAllUserData() async {
+    try {
+      await Future.wait([
+        _prefs.remove(StorageKeys.onboardingCompleted),
+        _prefs.remove(StorageKeys.subscriptionActive),
+      ]);
+    } catch (e) {
+      throw LocalStorageException('Failed to clear user data', e);
+    }
+  }
 }
 
 class LocalStorageException implements Exception {

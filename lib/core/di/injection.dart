@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/home/data/repositories/home_repository_impl.dart';
+import '../../features/home/data/repositories/session_repository_impl.dart';
 import '../../features/home/domain/repositories/home_repository.dart';
+import '../../features/home/domain/repositories/session_repository.dart';
 import '../../features/home/presentation/cubit/home_cubit.dart';
 import '../../features/onboarding/data/repositories/onboarding_repository_impl.dart';
 import '../../features/onboarding/domain/repositories/onboarding_repository.dart';
@@ -34,6 +36,9 @@ Future<void> configureDependencies() async {
     ..registerLazySingleton<HomeRepository>(
       () => HomeRepositoryImpl(),
     )
+    ..registerLazySingleton<SessionRepository>(
+      () => SessionRepositoryImpl(getIt<LocalStorageService>()),
+    )
     ..registerLazySingleton<AppLaunchCubit>(
       () => AppLaunchCubit(
         localStorage: getIt<LocalStorageService>(),
@@ -53,6 +58,7 @@ Future<void> configureDependencies() async {
       () => HomeCubit(
         homeRepository: getIt<HomeRepository>(),
         subscriptionRepository: getIt<SubscriptionRepository>(),
+        sessionRepository: getIt<SessionRepository>(),
       ),
     );
 }

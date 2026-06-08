@@ -28,6 +28,7 @@ class _HomeView extends StatelessWidget {
     return BlocListener<HomeCubit, HomeState>(
       listenWhen: (previous, current) =>
           previous.isSubscriptionReset != current.isSubscriptionReset ||
+          previous.isSessionCleared != current.isSessionCleared ||
           previous.hasError != current.hasError,
       listener: (context, state) {
         if (state.isSubscriptionReset) {
@@ -35,11 +36,14 @@ class _HomeView extends StatelessWidget {
           context.go('/paywall');
         }
 
+        if (state.isSessionCleared) {
+          getIt<AppLaunchCubit>().markOnboardingRequired();
+          context.go('/onboarding');
+        }
+
         if (state.hasError) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Не удалось сбросить подписку'),
-            ),
+            SnackBar(content: Text(state.errorMessage ?? 'Произошла ошибка')),
           );
         }
       },
@@ -102,9 +106,9 @@ class _HomeView extends StatelessWidget {
                 ),
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.all(24),
+                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
                     child: OutlinedButton(
-                      onPressed: state.isResetting
+                      onPressed: state.isResetting || state.isExiting
                           ? null
                           : () =>
                               context.read<HomeCubit>().resetSubscription(),
@@ -115,6 +119,23 @@ class _HomeView extends StatelessWidget {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Text('Сбросить подписку'),
+                    ),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: FilledButton.tonal(
+                      onPressed: state.isExiting || state.isResetting
+                          ? null
+                          : () => context.read<HomeCubit>().exit(),
+                      child: state.isExiting
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text('Выход'),
                     ),
                   ),
                 ),
