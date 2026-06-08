@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/services/local_storage_service.dart';
 import '../../domain/repositories/onboarding_repository.dart';
 import 'onboarding_state.dart';
 
@@ -20,7 +22,11 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     try {
       await _repository.completeOnboarding();
       emit(state.copyWith(isLoading: false, isCompleted: true));
-    } catch (_) {
+    } on LocalStorageException catch (e) {
+      debugPrint('Storage error: ${e.message}, cause: ${e.cause}');
+      emit(state.copyWith(isLoading: false, hasError: true));
+    } catch (e) {
+      debugPrint('Unknown error: $e');
       emit(state.copyWith(isLoading: false, hasError: true));
     }
   }

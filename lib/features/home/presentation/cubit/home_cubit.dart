@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/services/local_storage_service.dart';
 import '../../../subscription/domain/repositories/subscription_repository.dart';
 import '../../domain/repositories/home_repository.dart';
 import '../../domain/repositories/session_repository.dart';
@@ -32,7 +34,17 @@ class HomeCubit extends Cubit<HomeState> {
     try {
       await _subscriptionRepository.deactivateSubscription();
       emit(state.copyWith(isResetting: false, isSubscriptionReset: true));
-    } catch (_) {
+    } on LocalStorageException catch (e) {
+      debugPrint('Storage error: ${e.message}, cause: ${e.cause}');
+      emit(
+        state.copyWith(
+          isResetting: false,
+          hasError: true,
+          errorMessage: 'Не удалось сбросить подписку',
+        ),
+      );
+    } catch (e) {
+      debugPrint('Unknown error: $e');
       emit(
         state.copyWith(
           isResetting: false,
@@ -49,7 +61,17 @@ class HomeCubit extends Cubit<HomeState> {
     try {
       await _sessionRepository.clearAll();
       emit(state.copyWith(isExiting: false, isSessionCleared: true));
-    } catch (_) {
+    } on LocalStorageException catch (e) {
+      debugPrint('Storage error: ${e.message}, cause: ${e.cause}');
+      emit(
+        state.copyWith(
+          isExiting: false,
+          hasError: true,
+          errorMessage: 'Не удалось выйти из приложения',
+        ),
+      );
+    } catch (e) {
+      debugPrint('Unknown error: $e');
       emit(
         state.copyWith(
           isExiting: false,

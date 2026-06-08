@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/services/local_storage_service.dart';
@@ -35,7 +36,11 @@ class AppLaunchCubit extends Cubit<AppLaunchState> {
       }
 
       emit(const AppLaunchState.authorized());
-    } catch (_) {
+    } on LocalStorageException catch (e) {
+      debugPrint('Storage error: ${e.message}, cause: ${e.cause}');
+      emit(const AppLaunchState.onboardingRequired());
+    } catch (e) {
+      debugPrint('Unknown error: $e');
       emit(const AppLaunchState.onboardingRequired());
     }
   }
